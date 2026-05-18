@@ -3,671 +3,240 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Synthwave Flexbox</title>
+    <title>WebLayout Live - Master the Flexbox Layout</title>
     
-    <!-- 載入 Tailwind CSS -->
+    <!-- Google AdSense 腳本 (已放置於 head，請記得替換您的 ca-pub ID) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- 載入 Tone.js 用於合成器音效 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    
-    <!-- Google Fonts: Inter (UI) & Fira Code (Code) & Orbitron (Cyberpunk Title) -->
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 
     <style>
-        :root {
-            --neon-pink: #ff00ea;
-            --neon-cyan: #00f3ff;
-            --dark-bg: #0b021a;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--dark-bg);
-            color: #fff;
-            overflow: hidden; /* 防止滾動，打造沉浸式全螢幕體驗 */
-            margin: 0;
-            padding: 0;
-        }
-
+        :root { --neon-pink: #ff00ea; --neon-cyan: #00f3ff; --dark-bg: #0b021a; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--dark-bg); color: #fff; overflow: hidden; margin: 0; padding: 0; }
         .font-code { font-family: 'Fira Code', monospace; }
         .font-title { font-family: 'Orbitron', sans-serif; }
-
-        /* 背景透視網格動畫 */
+        
         .synthwave-grid {
-            position: absolute;
-            bottom: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background-image: 
-                linear-gradient(rgba(255, 0, 234, 0.2) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 0, 234, 0.2) 1px, transparent 1px);
-            background-size: 50px 50px;
-            transform: perspective(600px) rotateX(75deg);
-            animation: grid-move 5s linear infinite;
-            z-index: 0;
-            pointer-events: none;
+            position: absolute; bottom: -50%; left: -50%; width: 200%; height: 200%;
+            background-image: linear-gradient(rgba(255, 0, 234, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 0, 234, 0.2) 1px, transparent 1px);
+            background-size: 50px 50px; transform: perspective(600px) rotateX(75deg);
+            animation: grid-move 5s linear infinite; z-index: 0; pointer-events: none;
         }
+        @keyframes grid-move { 0% { transform: perspective(600px) rotateX(75deg) translateY(0); } 100% { transform: perspective(600px) rotateX(75deg) translateY(50px); } }
 
-        @keyframes grid-move {
-            0% { transform: perspective(600px) rotateX(75deg) translateY(0); }
-            100% { transform: perspective(600px) rotateX(75deg) translateY(50px); }
-        }
-
-        /* 呼吸光暈效果 (Beat Blocks) */
-        .beat-block {
-            box-shadow: 0 0 10px var(--neon-cyan), inset 0 0 10px rgba(0, 243, 255, 0.5);
-            animation: breathe 2s ease-in-out infinite alternate;
-            transition: all 0.3s ease;
-        }
-
-        .beat-block:hover {
-            box-shadow: 0 0 25px var(--neon-cyan), inset 0 0 15px rgba(0, 243, 255, 0.8);
-            transform: scale(1.05);
-        }
-
-        @keyframes breathe {
-            0% { box-shadow: 0 0 5px var(--neon-cyan), inset 0 0 5px rgba(0,243,255,0.2); }
-            100% { box-shadow: 0 0 20px var(--neon-cyan), inset 0 0 15px rgba(0,243,255,0.6); }
-        }
-
-        /* 目標底座發光效果 */
-        .target-slot {
-            border: 2px dashed var(--neon-pink);
-            box-shadow: inset 0 0 15px rgba(255, 0, 234, 0.2);
-            opacity: 0.7;
-        }
-
-        /* Glassmorphism 面板 */
-        .glass-panel {
-            background: rgba(20, 5, 40, 0.6);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        /* 程式碼輸入框專屬樣式 */
-        .code-input {
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(0, 243, 255, 0.3);
-            color: var(--neon-cyan);
-            caret-color: var(--neon-pink);
-            resize: none;
-            outline: none;
-            transition: border-color 0.3s;
-        }
+        .beat-block { box-shadow: 0 0 10px var(--neon-cyan), inset 0 0 10px rgba(0, 243, 255, 0.5); animation: breathe 2s ease-in-out infinite alternate; transition: all 0.3s ease; }
+        @keyframes breathe { 0% { box-shadow: 0 0 5px var(--neon-cyan); } 100% { box-shadow: 0 0 20px var(--neon-cyan); } }
         
-        .code-input:focus {
-            border-color: var(--neon-cyan);
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
-        }
+        .target-slot { border: 2px dashed var(--neon-pink); box-shadow: inset 0 0 15px rgba(255, 0, 234, 0.2); opacity: 0.7; }
+        .glass-panel { background: rgba(20, 5, 40, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        
+        .code-input { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(0, 243, 255, 0.3); color: var(--neon-cyan); caret-color: var(--neon-pink); resize: none; outline: none; }
+        .success-flash { animation: flash 0.5s ease-out; }
+        @keyframes flash { 0% { background-color: rgba(255, 0, 234, 0.4); } 100% { background-color: transparent; } }
 
-        /* 成功時的螢幕閃爍 */
-        .success-flash {
-            animation: flash 0.5s ease-out;
-        }
-        
-        @keyframes flash {
-            0% { background-color: rgba(255, 0, 234, 0.4); }
-            100% { background-color: transparent; }
-        }
-        
-        /* 自訂卷軸 */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(0,0,0,0.3);
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: var(--neon-pink);
-            border-radius: 3px;
-        }
+        /* 廣告區塊樣式 */
+        .ad-container { border: 1px solid rgba(0, 243, 255, 0.2); background: rgba(0,0,0,0.3); min-height: 120px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .ad-label { position: absolute; top: 0; right: 0; font-size: 8px; color: rgba(0, 243, 255, 0.5); padding: 2px 4px; border-bottom-left-radius: 4px; background: rgba(0,0,0,0.5); }
         
         [v-cloak] { display: none; }
     </style>
 </head>
-<body class="w-screen h-screen flex flex-col relative">
+<body class="w-screen h-screen flex flex-col relative overflow-hidden">
 
-    <!-- Vue 應用的掛載點 -->
-    <div id="app" v-cloak class="w-full h-full flex flex-col relative" :class="{'success-flash': flashActive}">
-        
-        <!-- 新增：新手教學背景遮罩 -->
-        <div v-if="showTutorial" class="fixed inset-0 bg-black/85 z-40 backdrop-blur-sm transition-all duration-500"></div>
+<div id="app" v-cloak class="w-full h-full flex flex-col relative" :class="{'success-flash': flashActive}">
+    
+    <!-- 教學引導遮罩 -->
+    <div v-if="showTutorial" class="fixed inset-0 bg-black/90 z-40 backdrop-blur-sm"></div>
+    <div v-if="showTutorial" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 w-[90%] max-w-md glass-panel border-2 border-pink-500 p-8 rounded-xl shadow-[0_0_40px_rgba(255,0,234,0.4)] text-center">
+        <h3 class="text-pink-500 font-title text-2xl mb-3">{{ tutorialSteps[currentTutorialStep].title }}</h3>
+        <p class="text-gray-200 mb-6">{{ tutorialSteps[currentTutorialStep].text }}</p>
+        <button @click="nextTutorialStep" class="px-6 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded transition-all font-title">
+            {{ currentTutorialStep === tutorialSteps.length - 1 ? 'START LAYOUT' : 'NEXT 〉' }}
+        </button>
+    </div>
 
-        <!-- 新增：新手教學提示框 -->
-        <div v-if="showTutorial" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 md:top-auto md:bottom-12 md:translate-y-0 z-50 w-[90%] max-w-md glass-panel border-2 border-pink-500 p-6 md:p-8 rounded-xl shadow-[0_0_40px_rgba(255,0,234,0.4)] flex flex-col items-center text-center">
-            <h3 class="text-pink-500 font-title text-xl md:text-2xl mb-3 drop-shadow-[0_0_5px_rgba(255,0,234,0.8)]">
-                {{ tutorialSteps[currentTutorialStep].title }}
-            </h3>
-            <p class="text-gray-200 text-sm md:text-base leading-relaxed mb-6 whitespace-pre-line">
-                {{ tutorialSteps[currentTutorialStep].text }}
-            </p>
-            <div class="w-full flex justify-between items-center mt-auto">
-                <div class="flex gap-2">
-                    <span v-for="(step, index) in tutorialSteps" :key="'dot-'+index" 
-                          class="w-2 h-2 rounded-full transition-all duration-300" 
-                          :class="currentTutorialStep === index ? 'bg-pink-500 shadow-[0_0_5px_#ff00ea] w-4' : 'bg-gray-600'"></span>
-                </div>
-                <button @click="nextTutorialStep" class="px-6 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded transition-colors shadow-[0_0_10px_rgba(0,243,255,0.6)] font-title text-sm">
-                    {{ currentTutorialStep === tutorialSteps.length - 1 ? 'LET\'S GO!' : 'NEXT 〉' }}
-                </button>
-            </div>
+    <!-- 開始畫面 -->
+    <div v-if="!gameStarted" class="absolute inset-0 z-50 flex items-center justify-center bg-black/95">
+        <div class="text-center px-4">
+            <h1 class="font-title text-4xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400 mb-8 tracking-widest drop-shadow-lg">WEBLAYOUT LIVE</h1>
+            <p class="text-cyan-400 font-code mb-8">Synchronizing Flexbox Core...</p>
+            <button @click="startGame" id="start-game-btn" class="px-10 py-4 bg-pink-600 hover:bg-pink-500 text-white font-bold rounded shadow-[0_0_25px_rgba(255,0,234,0.8)] font-title text-xl transition-transform hover:scale-105">
+                INITIALIZE SESSION
+            </button>
         </div>
+    </div>
 
-        <!-- 開始遊戲遮罩 (為了初始化 Audio Context) -->
-        <div v-if="!gameStarted" class="absolute inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md">
-            <div class="text-center px-4">
-                <h1 class="font-title text-4xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400 mb-8 tracking-widest drop-shadow-[0_0_15px_rgba(255,0,234,0.8)]">NEON SYNTHWAVE</h1>
-                <p class="text-gray-400 mb-8 font-code">請開啟聲音以獲得最佳沉浸體驗</p>
-                <button @click="startGame" class="px-8 py-3 bg-pink-600 hover:bg-pink-500 text-white font-bold rounded shadow-[0_0_15px_rgba(255,0,234,0.6)] transition-all transform hover:scale-105 font-title">
-                    START DJ SESSION
-                </button>
+    <!-- 主遊戲介面 -->
+    <div v-else class="w-full h-full flex flex-col md:flex-row z-10">
+        <!-- 控制台 -->
+        <div class="w-full md:w-[400px] h-1/2 md:h-full glass-panel p-6 flex flex-col border-r border-white/10 overflow-hidden" :class="{'z-50 bg-[#0d041d]': showTutorial && currentTutorialStep < 2}">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="font-title text-2xl text-pink-500">TRACK {{ currentLevel + 1 }}</h2>
+                <div class="font-code text-cyan-400 text-sm">LIVE MODE</div>
             </div>
-        </div>
 
-        <div v-else class="w-full h-full flex flex-col md:flex-row z-10">
-            <!-- 左側控制台 (編輯區) -->
-            <div class="w-full md:w-1/3 lg:w-[400px] h-1/2 md:h-full glass-panel p-4 md:p-6 flex flex-col border-b md:border-b-0 md:border-r border-white/10 shadow-[10px_0_30px_rgba(0,0,0,0.5)] transition-all duration-300"
-                 :class="(showTutorial && (currentTutorialStep === 0 || currentTutorialStep === 1)) ? 'relative z-50 bg-[#1a0b2e]/90' : 'z-20'">
-                <!-- 標題與關卡選擇 -->
-                <div class="flex justify-between items-center mb-4 md:mb-6">
-                    <h2 class="font-title text-xl md:text-2xl text-pink-500 drop-shadow-[0_0_5px_rgba(255,0,234,0.8)]">FLEX DJ</h2>
-                    <div class="font-code text-xs md:text-sm text-cyan-400">
-                        Track {{ currentLevel + 1 }} / {{ levels.length }}
-                    </div>
-                </div>
-
-                <!-- 關卡說明 -->
-                <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar flex flex-col transition-all duration-300"
-                     :class="{'relative z-10 ring-2 ring-pink-500 bg-black/60 p-4 rounded-lg shadow-[0_0_20px_rgba(255,0,234,0.5)]': showTutorial && currentTutorialStep === 0}">
-                    <h3 class="text-lg md:text-xl font-bold mb-2">{{ currentLevelData.title }}</h3>
-                    <p class="text-gray-300 text-xs md:text-sm leading-relaxed mb-4 md:mb-6 whitespace-pre-line" v-html="currentLevelData.description"></p>
-
-                    <!-- 編輯區 -->
-                    <div class="bg-black/50 rounded-lg p-3 md:p-4 font-code text-sm shadow-inner relative flex-1 min-h-[150px] transition-all duration-300"
-                         :class="{'z-10 ring-2 ring-cyan-400 bg-black/90 shadow-[0_0_20px_rgba(0,243,255,0.5)] transform scale-[1.02] mt-4': showTutorial && currentTutorialStep === 1}">
-                        <div class="text-gray-500 mb-1">#synthesizer-stage {</div>
-                        <textarea 
-                            v-model="userInput" 
-                            @input="handleInput"
-                            class="code-input w-full bg-transparent p-2 rounded h-32 md:h-48 text-base md:text-lg"
-                            placeholder="輸入 CSS..."
-                            spellcheck="false"
-                            :disabled="isSuccess"
-                        ></textarea>
-                        <div class="text-gray-500 mt-1">}</div>
-
-                        <!-- 成功提示與下一關按鈕 -->
-                        <div v-if="isSuccess" class="absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center rounded-lg border border-pink-500 shadow-[0_0_20px_rgba(255,0,234,0.4)] z-10">
-                            <span class="font-title text-pink-500 text-lg md:text-xl mb-3 drop-shadow-[0_0_5px_rgba(255,0,234,0.8)]">MIX PERFECT!</span>
-                            <button @click="nextLevel" class="px-4 py-2 md:px-6 md:py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded transition-colors shadow-[0_0_10px_rgba(0,243,255,0.6)]">
-                                NEXT TRACK
-                            </button>
-                        </div>
-                    </div>
-                </div>
+            <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 mb-4">
+                <h3 class="text-xl font-bold mb-2 text-cyan-300">{{ currentLevelData.title }}</h3>
+                <p class="text-gray-300 text-sm mb-6 leading-relaxed" v-html="currentLevelData.description"></p>
                 
-                <!-- 底部裝飾 -->
-                <div class="mt-4 pt-4 border-t border-white/10 flex justify-between items-center text-xs text-gray-500 font-code shrink-0">
-                    <span>SYS.STATUS: <span class="text-cyan-400">ONLINE</span></span>
-                    <span>BEAT: 120BPM</span>
+                <div class="bg-black/50 rounded-lg p-4 font-code text-base relative border border-white/5" :class="{'ring-2 ring-cyan-400': showTutorial && currentTutorialStep === 1}">
+                    <div class="text-gray-500">.stage-container {</div>
+                    <textarea id="css-editor" v-model="userInput" @input="handleInput" class="code-input w-full bg-transparent p-2 rounded h-32" placeholder="/* Enter CSS properties... */" :disabled="isSuccess" spellcheck="false"></textarea>
+                    <div class="text-gray-500">}</div>
+                    
+                    <div v-if="isSuccess" class="absolute inset-0 bg-black/80 flex flex-col items-center justify-center rounded-lg border border-pink-500 z-10 backdrop-blur-sm">
+                        <span class="font-title text-pink-500 text-2xl mb-4 animate-pulse">SYNCED!</span>
+                        <button id="next-level-btn" @click="nextLevel" class="px-8 py-2 bg-cyan-500 text-black font-bold rounded hover:bg-cyan-400 transition-colors">NEXT TASK</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- 右側主舞台 (Flex Container) -->
-            <div class="flex-1 relative overflow-hidden bg-gradient-to-b from-[#0b021a] via-[#1a0b2e] to-black h-1/2 md:h-full transition-all duration-300"
-                 :class="(showTutorial && currentTutorialStep === 2) ? 'z-50' : ''">
-                <!-- 遠方夕陽與網格 -->
-                <div class="absolute top-1/4 left-1/2 transform -translate-x-1/2 w-48 h-48 md:w-64 md:h-64 rounded-full bg-gradient-to-b from-yellow-400 via-pink-500 to-purple-800 opacity-60 shadow-[0_0_100px_rgba(255,0,234,0.5)] z-0 mix-blend-screen"></div>
-                <div class="synthwave-grid"></div>
+            <!-- 廣告版位 -->
+            <div class="ad-container rounded-lg mt-auto">
+                <div class="ad-label font-title">ADS</div>
+                <!-- Google Ad Unit -->
+                <ins class="adsbygoogle"
+                     style="display:block; width:100%; height:120px"
+                     data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                     data-ad-slot="XXXXXXXXXX"
+                     data-ad-format="horizontal"
+                     data-full-width-responsive="true"></ins>
+                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+                <span class="text-gray-600 text-[10px] font-code">Ad Content Area</span>
+            </div>
+        </div>
 
-                <!-- 舞台區域 (真正的 Flex 測試區) -->
-                <div class="absolute inset-4 md:inset-8 border-2 border-cyan-900/50 rounded-xl bg-black/20 backdrop-blur-[2px] transition-all duration-300"
-                     :class="(showTutorial && currentTutorialStep === 2) ? 'z-10 ring-4 ring-pink-500 bg-[#1a0b2e]/80 shadow-[0_0_40px_rgba(255,0,234,0.5)] transform md:scale-[1.02]' : 'z-10 shadow-[inset_0_0_50px_rgba(0,0,0,0.8)]'">
-                    
-                    <!-- 1. 目標底座層 (Target Layer - 顯示半透明虛線) -->
-                    <!-- 根據關卡的預期解答來排版底座 -->
-                    <div class="absolute inset-0 p-4 pointer-events-none" :style="[baseContainerStyle, currentLevelData.targetStyle]">
-                        <div v-for="n in currentLevelData.blockCount" :key="'target-'+n" 
-                             class="target-slot w-12 h-12 md:w-16 md:h-16 rounded-md flex items-center justify-center m-1">
-                        </div>
-                    </div>
-
-                    <!-- 2. 玩家互動層 (User Layer - 根據玩家輸入的 CSS 排版) -->
-                    <!-- 即時套用玩家輸入的 style -->
-                    <div class="absolute inset-0 p-4 transition-all duration-300" :style="[baseContainerStyle, parsedUserStyle]">
-                        <div v-for="n in currentLevelData.blockCount" :key="'block-'+n" 
-                             class="beat-block w-12 h-12 md:w-16 md:h-16 rounded-md flex items-center justify-center m-1 bg-cyan-400/90 text-white font-title font-bold text-3xl md:text-4xl cursor-default [text-shadow:0_0_10px_rgba(255,255,255,0.9),0_0_20px_rgba(255,255,255,0.7)]">
-                             {{ getNote(n) }}
-                        </div>
-                    </div>
-
+        <!-- 視覺舞台 -->
+        <div class="flex-1 relative overflow-hidden bg-[#0b021a]" :class="{'z-50': showTutorial && currentTutorialStep === 2}">
+            <div class="synthwave-grid"></div>
+            <div class="absolute inset-8 border-2 border-cyan-900/50 rounded-xl bg-black/30 backdrop-blur-[2px] shadow-2xl">
+                <!-- 目標指示 -->
+                <div class="absolute inset-0 p-4 pointer-events-none" :style="[baseStyle, currentLevelData.targetStyle]">
+                    <div v-for="n in currentLevelData.blockCount" class="target-slot w-16 h-16 m-1 rounded-lg"></div>
+                </div>
+                <!-- 玩家區塊 -->
+                <div class="absolute inset-0 p-4 transition-all duration-300" :style="[baseStyle, parsedStyle]">
+                    <div v-for="n in currentLevelData.blockCount" class="beat-block w-16 h-16 m-1 bg-cyan-400 text-white font-title text-4xl flex items-center justify-center rounded-lg">{{ getNote(n) }}</div>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- 使用 ES Modules 載入 Vue 3 -->
-    <script type="module">
-        import { createApp, ref, computed, watch, onMounted, nextTick } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.js';
+<script type="module">
+    import { createApp, ref, computed } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.js';
 
-        // 解析使用者的 CSS 字串為物件 (供 Vue :style 使用)
-        const parseCSS = (cssString) => {
-            const style = {};
-            if (!cssString) return style;
-            const declarations = cssString.split(';');
-            declarations.forEach(decl => {
-                const parts = decl.split(':');
-                if (parts.length === 2) {
-                    const property = parts[0].trim().replace(/-([a-z])/g, (g) => g[1].toUpperCase()); // kebab-case to camelCase
-                    const value = parts[1].trim();
-                    if (property && value) {
-                        style[property] = value;
-                    }
-                }
-            });
-            return style;
-        };
+    const levelsData = [
+        { title: "Power On", description: "Initialize the engine. Apply `display: flex;` to align the elements.", blockCount: 3, targetStyle: { display: 'flex' }, matchRules: ['display:flex'] },
+        { title: "End Alignment", description: "Shift the alignment to the end of the axis using `justify-content: flex-end;`.", blockCount: 2, targetStyle: { display: 'flex', justifyContent: 'flex-end' }, matchRules: ['justify-content:flex-end'] },
+        { title: "Center Focus", description: "Balance the layout in the center with `justify-content: center;`.", blockCount: 3, targetStyle: { display: 'flex', justifyContent: 'center' }, matchRules: ['justify-content:center'] },
+        { title: "Split Strategy", description: "Maximize space between elements using `justify-content: space-between;`.", blockCount: 2, targetStyle: { display: 'flex', justifyContent: 'space-between' }, matchRules: ['justify-content:space-between'] },
+        { title: "Ambient Space", description: "Surround elements with equal spacing via `justify-content: space-around;`.", blockCount: 3, targetStyle: { display: 'flex', justifyContent: 'space-around' }, matchRules: ['justify-content:space-around'] },
+        { title: "Perfect Even", description: "Ensure identical gaps everywhere with `justify-content: space-evenly;`.", blockCount: 4, targetStyle: { display: 'flex', justifyContent: 'space-evenly' }, matchRules: ['justify-content:space-evenly'] },
+        { title: "Bottom Drop", description: "Align elements to the cross-axis bottom using `align-items: flex-end;`.", blockCount: 4, targetStyle: { display: 'flex', alignItems: 'flex-end' }, matchRules: ['align-items:flex-end'] },
+        { title: "Cross Center", description: "Vertical precision. Center elements with `align-items: center;`.", blockCount: 3, targetStyle: { display: 'flex', alignItems: 'center' }, matchRules: ['align-items:center'] },
+        { title: "The Sweet Spot", description: "Absolute centering. Combine `justify-content` and `align-items` center.", blockCount: 1, targetStyle: { display: 'flex', justifyContent: 'center', alignItems: 'center' }, matchRules: ['justify-content:center','align-items:center'] },
+        { title: "Corner Layout", description: "Move the single unit to the bottom-right corner.", blockCount: 1, targetStyle: { display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }, matchRules: ['justify-content:flex-end','align-items:flex-end'] },
+        { title: "Vertical Stack", description: "Change the layout flow to vertical using `flex-direction: column;`.", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column' }, matchRules: ['flex-direction:column'] },
+        { title: "Rewind Flow", description: "Reverse the horizontal order with `flex-direction: row-reverse;`.", blockCount: 4, targetStyle: { display: 'flex', flexDirection: 'row-reverse' }, matchRules: ['flex-direction:row-reverse'] },
+        { title: "Ascending Stack", description: "Vertical reverse flow. Use `flex-direction: column-reverse;`.", blockCount: 4, targetStyle: { display: 'flex', flexDirection: 'column-reverse' }, matchRules: ['flex-direction:column-reverse'] },
+        { title: "Centered Pillar", description: "A centered vertical column. Combine `column` and `align-items`.", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column', alignItems: 'center' }, matchRules: ['flex-direction:column','align-items:center'] },
+        { title: "Right Wall", description: "Align the column to the right side of the stage.", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }, matchRules: ['flex-direction:column','align-items:flex-end'] },
+        { title: "Inverted Pillar", description: "Bottom-to-top centered column. Use `column-reverse`.", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column-reverse', alignItems: 'center' }, matchRules: ['flex-direction:column-reverse','align-items:center'] },
+        { title: "Wrap Enable", description: "Handle overflow. Enable multi-line wrapping with `flex-wrap: wrap;`.", blockCount: 8, targetStyle: { display: 'flex', flexWrap: 'wrap' }, matchRules: ['flex-wrap:wrap'] },
+        { title: "Grid Sync", description: "Wrapped lines centered horizontally.", blockCount: 8, targetStyle: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }, matchRules: ['flex-wrap:wrap','justify-content:center'] },
+        { title: "Reverse Wrap", description: "Wrap elements upwards using `flex-wrap: wrap-reverse;`.", blockCount: 10, targetStyle: { display: 'flex', flexWrap: 'wrap-reverse' }, matchRules: ['flex-wrap:wrap-reverse'] },
+        { title: "Flow Shorthand", description: "Master the shorthand. Use `flex-flow: row wrap;`.", blockCount: 8, targetStyle: { display: 'flex', flexFlow: 'row wrap' }, matchRules: ['flex-flow:row wrap'] },
+        { title: "Ceiling Pack", description: "Pack lines to the top with `align-content: flex-start;`.", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start' }, matchRules: ['flex-wrap:wrap','align-content:flex-start'] },
+        { title: "Floor Pack", description: "Pack lines to the bottom with `align-content: flex-end;`.", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end' }, matchRules: ['flex-wrap:wrap','align-content:flex-end'] },
+        { title: "Core Focus", description: "Pack lines in the center with `align-content: center;`.", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'center' }, matchRules: ['flex-wrap:wrap','align-content:center'] },
+        { title: "Gap Distribute", description: "Distribute line spacing with `align-content: space-between;`.", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'space-between' }, matchRules: ['flex-wrap:wrap','align-content:space-between'] },
+        { title: "Grand Finale", description: "Master Mix: `flex-flow: column-reverse wrap-reverse;` + `justify-content: center;`", blockCount: 15, targetStyle: { display: 'flex', flexFlow: 'column-reverse wrap-reverse', justifyContent: 'center' }, matchRules: ['flex-flow:column-reverse wrap-reverse','justify-content:center'] }
+    ];
 
-        // 關卡資料設計 (限定講義範圍)
-        const levelsData = [
-            {
-                title: "Track 1: Power On (啟動電源)",
-                description: "歡迎來到霓虹音軌。\n\n目前音軌方塊(Beat Blocks)像一般區塊一樣上下堆疊。請啟動外容器的電源，將 `display` 屬性設為 `flex`，讓它們排成一列橫向音軌。",
-                blockCount: 3,
-                initialCSS: "",
-                targetStyle: { display: 'flex' },
-                matchRules: ['display:flex']
-            },
-            {
-                title: "Track 2: Drop the Bass (推向右方)",
-                description: "現在主軸 (Main Axis) 已經啟動，預設方向由左至右。\n\n目標拍點在最右側，請使用 `justify-content` 屬性，並將值設為 `flex-end` 將音軌推向右方。",
-                blockCount: 2,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', justifyContent: 'flex-end' },
-                matchRules: ['justify-content:flex-end']
-            },
-            {
-                title: "Track 3: Center Stage (主軸置中)",
-                description: "有時候你需要讓聲音在舞台正中央迴盪。\n\n請運用 `justify-content` 屬性，將音軌置中對齊 (`center`)。",
-                blockCount: 3,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', justifyContent: 'center' },
-                matchRules: ['justify-content:center']
-            },
-            {
-                title: "Track 4: Stereo Panning (左右聲道)",
-                description: "試著將兩個音軌推向兩側邊緣，創造廣闊的立體聲。\n\n使用 `justify-content: space-between` 讓元件靠貼兩端，中間留下空白。",
-                blockCount: 2,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', justifyContent: 'space-between' },
-                matchRules: ['justify-content:space-between']
-            },
-            {
-                title: "Track 5: Ambient Space (環繞音場)",
-                description: "讓方塊周圍擁有均勻的環繞空間。\n\n使用 `justify-content: space-around`，元件兩側會有相等的空間（但最外側空間只有中間的一半）。",
-                blockCount: 3,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', justifyContent: 'space-around' },
-                matchRules: ['justify-content:space-around']
-            },
-            {
-                title: "Track 6: Perfect Harmony (完美和諧)",
-                description: "如果你希望音軌之間與兩側邊緣的空間「完全相等」呢？\n\n試著使用 `justify-content: space-evenly` 來達成完美的等距排版。",
-                blockCount: 4,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', justifyContent: 'space-evenly' },
-                matchRules: ['justify-content:space-evenly']
-            },
-            {
-                title: "Track 7: Deep Resonance (交錯軸下潛)",
-                description: "主軸排版沒問題了，來看看交錯軸 (Cross Axis)。\n\n目前方塊懸浮在頂部。請使用 `align-items` 屬性，設定為 `flex-end`，讓音軌沉降到底部。",
-                blockCount: 4,
-                initialCSS: "display: flex;\njustify-content: center;\n",
-                targetStyle: { display: 'flex', justifyContent: 'center', alignItems: 'flex-end' },
-                matchRules: ['align-items:flex-end']
-            },
-            {
-                title: "Track 8: Mid-Range Eq (交錯軸置中)",
-                description: "要讓音頻聚焦，我們需要讓它在垂直方向置中。\n\n使用 `align-items: center` 讓音軌在交錯軸回到中段。",
-                blockCount: 3,
-                initialCSS: "display: flex;\njustify-content: space-around;\n",
-                targetStyle: { display: 'flex', justifyContent: 'space-around', alignItems: 'center' },
-                matchRules: ['align-items:center']
-            },
-            {
-                title: "Track 9: The Sweet Spot (絕對領域)",
-                description: "經典挑戰：如何將一個元素絕對置中？\n\n結合主軸 `justify-content` 與交錯軸 `align-items`，雙管齊下將方塊放到舞台最中心。",
-                blockCount: 1,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', justifyContent: 'center', alignItems: 'center' },
-                matchRules: ['justify-content:center', 'align-items:center']
-            },
-            {
-                title: "Track 10: Corner Subwoofer (角落重低音)",
-                description: "現在要把唯一的重低音塊推到右下角。\n\n結合你學過的主軸對齊與交錯軸對齊，把方塊送過去吧！",
-                blockCount: 1,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' },
-                matchRules: ['justify-content:flex-end', 'align-items:flex-end']
-            },
-            {
-                title: "Track 11: Vertical Flow (垂直音波)",
-                description: "這首歌的旋律是垂直流動的！\n\n請使用 `flex-direction` 屬性，將主軸方向從預設的 `row` 改為 `column`，讓音軌垂直排列。",
-                blockCount: 3,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexDirection: 'column' },
-                matchRules: ['flex-direction:column']
-            },
-            {
-                title: "Track 12: Turntable Rewind (倒轉唱盤)",
-                description: "注意方塊上的音符順序！音樂有時需要倒放。\n\n試著使用 `flex-direction: row-reverse` 將排列方向水平反轉，音符會變成從右到左反向排列。",
-                blockCount: 4,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexDirection: 'row-reverse' },
-                matchRules: ['flex-direction:row-reverse']
-            },
-            {
-                title: "Track 13: Upward Arpeggio (向上琶音)",
-                description: "結合垂直與倒轉！\n\n使用 `flex-direction: column-reverse` 讓音軌由下往上垂直堆疊排列。",
-                blockCount: 4,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexDirection: 'column-reverse' },
-                matchRules: ['flex-direction:column-reverse']
-            },
-            {
-                title: "Track 14: Center Pillar (中央音柱)",
-                description: "【注意】當主軸變成垂直 (`column`) 時，交錯軸就變成了水平方向！\n\n請設定垂直排列，並使用 `align-items: center` 讓音軌在畫面上水平置中。",
-                blockCount: 3,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexDirection: 'column', alignItems: 'center' },
-                matchRules: ['flex-direction:column', 'align-items:center']
-            },
-            {
-                title: "Track 15: Right Wall Echo (右牆回音)",
-                description: "繼續練習軸線翻轉的觀念。\n\n請讓音軌保持垂直排列 (`column`)，並且貼齊舞台的右側（提示：操作交錯軸屬性）。",
-                blockCount: 3,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end' },
-                matchRules: ['flex-direction:column', 'align-items:flex-end']
-            },
-            {
-                title: "Track 16: Upward Center (升華中心)",
-                description: "來個華麗的組合技！\n\n讓音軌由下往上垂直排列 (`column-reverse`)，同時讓這根音柱在畫面中水平置中。",
-                blockCount: 3,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexDirection: 'column-reverse', alignItems: 'center' },
-                matchRules: ['flex-direction:column-reverse', 'align-items:center']
-            },
-            {
-                title: "Track 17: Overflow Beats (爆量節拍)",
-                description: "哇！這次有 8 個音軌，舞台寬度不夠，它們全擠在一起變形了！\n\n請加上 `flex-wrap` 屬性，並設定為 `wrap`，允許音軌在空間不足時自動折行。",
-                blockCount: 8,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexWrap: 'wrap' },
-                matchRules: ['flex-wrap:wrap']
-            },
-            {
-                title: "Track 18: Wrapped and Centered (折行與置中)",
-                description: "折行之後，如果想讓每一行的音軌都在正中央對齊，該怎麼做？\n\n結合 `flex-wrap: wrap` 與 `justify-content: center` 試試看。",
-                blockCount: 8,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center' },
-                matchRules: ['flex-wrap:wrap', 'justify-content:center']
-            },
-            {
-                title: "Track 19: Inverted Drop (反向墜落)",
-                description: "折行不一定只能往下折！\n\n試試看 `flex-wrap: wrap-reverse`，這會讓裝不下的音軌「往上方」折行堆疊。",
-                blockCount: 10,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexWrap: 'wrap-reverse' },
-                matchRules: ['flex-wrap:wrap-reverse']
-            },
-            {
-                title: "Track 20: The Master Mix (終極混音大師)",
-                description: "最後的考驗！將 15 個音軌排出終極陣型：\n\n1. 水平反方向排列 (提示: row-reverse)\n2. 允許自動折行 (wrap)\n3. 貼齊交錯軸的底部 (flex-end)\n\n完成這首曲子，展現你這段旅程所學的一切吧！",
-                blockCount: 15,
-                initialCSS: "display: flex;\n",
-                targetStyle: { display: 'flex', flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'flex-end' },
-                matchRules: ['flex-direction:row-reverse', 'flex-wrap:wrap', 'align-items:flex-end']
-            }
-        ];
+    createApp({
+        setup() {
+            const gameStarted = ref(false);
+            const currentLevel = ref(0);
+            const userInput = ref("");
+            const isSuccess = ref(false);
+            const flashActive = ref(false);
+            const showTutorial = ref(false);
+            const currentTutorialStep = ref(0);
+            const levels = ref(levelsData);
+            
+            const tutorialSteps = [
+                { title: "THE MISSION", text: "Align the neon blocks to the ghost frames on the layout stage." },
+                { title: "CONTROL CORE", text: "Type CSS properties into the editor to command the Flex engine." },
+                { title: "LIVE STAGE", text: "Observe real-time feedback. Perfect the sync to advance your track." }
+            ];
 
-        createApp({
-            setup() {
-                const gameStarted = ref(false);
-                const currentLevel = ref(0);
-                const levels = ref(levelsData);
-                const userInput = ref("");
-                const isSuccess = ref(false);
-                const flashActive = ref(false);
+            const startGame = async () => {
+                await Tone.start();
+                initAudio();
+                gameStarted.value = true;
+                showTutorial.value = true;
+                loadLevel(0);
+            };
 
-                // 新手教學狀態
-                const showTutorial = ref(false);
-                const currentTutorialStep = ref(0);
-                const tutorialSteps = [
-                    { title: "SYSTEM: MISSION", text: "這裡是你的混音任務。\n每一關都會指示你需要用 Flexbox 達成什麼樣的音軌排列。" },
-                    { title: "SYSTEM: TERMINAL", text: "這裡是控制台。\n請在這裡輸入你的 CSS (例如 display: flex;) 來操控右側的音軌方塊。" },
-                    { title: "SYSTEM: STAGE", text: "右側是主舞台。\n半透明虛線是「目標位置」，帶有音符的實體方塊會根據你的指令即時移動！" }
-                ];
+            const loadLevel = (i) => {
+                currentLevel.value = i;
+                userInput.value = i > 0 ? "display: flex;\n" : "";
+                isSuccess.value = false;
+            };
 
-                const nextTutorialStep = () => {
-                    // 播放教學點擊音效 (短促的系統提示音)
-                    if (successSynth && Tone.context.state === 'running') {
-                        successSynth.triggerAttackRelease("C5", "32n");
-                    }
-                    if (currentTutorialStep.value < tutorialSteps.length - 1) {
-                        currentTutorialStep.value++;
-                    } else {
-                        showTutorial.value = false;
-                    }
-                };
-
-                // 基礎容器樣式 (確保寬高足夠讓 justify/align 有作用)
-                const baseContainerStyle = {
-                    width: '100%',
-                    height: '100%',
-                    boxSizing: 'border-box'
-                };
-
-                const currentLevelData = computed(() => levels.value[currentLevel.value]);
-                const parsedUserStyle = computed(() => parseCSS(userInput.value));
-
-                // 將數字轉換為音符符號的函數
-                const getNote = (n) => {
-                    const notes = ['♪', '♫', '♬', '♩', '♭', '♮', '♯'];
-                    return notes[(n - 1) % notes.length];
-                };
-
-                // 音效合成器變數
-                let typingSynth = null;
-                let successSynth = null;
-                let filter = null;
-                let typeCount = 0; // 記錄打字次數，用來推進和弦
-
-                const startGame = async () => {
-                    // 初始化 Tone.js (必須在使用者點擊後)
-                    await Tone.start();
-                    
-                    // 設定打字音效 (合成器和弦 Pad，設定較為柔和的包絡與濾波器)
-                    typingSynth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "sawtooth" }, // 經典 Synthwave 鋸齒波
-                        envelope: { attack: 0.02, decay: 0.3, sustain: 0.2, release: 1 }
-                    });
-                    filter = new Tone.Filter(1500, "lowpass").toDestination();
-                    typingSynth.connect(filter);
-                    typingSynth.volume.value = -8;
-
-                    // 設定過關音效 (吉他刷弦，延音較長)
-                    successSynth = new Tone.PolySynth(Tone.Synth, {
-                        oscillator: { type: "triangle" },
-                        envelope: { attack: 0.01, decay: 1.5, sustain: 0.2, release: 1 }
-                    }).toDestination();
-                    successSynth.volume.value = -2;
-
-                    // === 建立背景鼓聲 (只有節奏鼓聲) ===
-                    const kick = new Tone.MembraneSynth({
-                        pitchDecay: 0.05,
-                        octaves: 4,
-                        oscillator: { type: "square" },
-                        envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.2 }
-                    }).toDestination();
-                    kick.volume.value = -5;
-
-                    const snare = new Tone.NoiseSynth({
-                        noise: { type: 'pink' },
-                        envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.2 }
-                    }).toDestination();
-                    snare.volume.value = -12;
-
-                    const hat = new Tone.MetalSynth({
-                        frequency: 200,
-                        envelope: { attack: 0.001, decay: 0.1, release: 0.01 },
-                        harmonicity: 5.1,
-                        modulationIndex: 32,
-                        resonance: 4000,
-                        octaves: 1.5
-                    }).toDestination();
-                    hat.volume.value = -18;
-
-                    // 使用 Transport 建立簡單的 1個八拍 (8-step) 循環
-                    let step = 0;
-                    Tone.Transport.scheduleRepeat((time) => {
-                        // 定義一個最基礎、最簡單的 8 步鼓聲序列 (1個八拍)
-                        // 陣列長度 8，對應音樂的 1 & 2 & 3 & 4 & 拍
-                        const kickPattern  = [1, 0, 0, 0, 1, 0, 0, 0]; // 大鼓：第 1、3 拍 (咚)
-                        const snarePattern = [0, 0, 1, 0, 0, 0, 1, 0]; // 小鼓：第 2、4 拍 (噠)
-                        const hatPattern   = [1, 1, 1, 1, 1, 1, 1, 1]; // 雙鈸：每一半拍 (滋)
-
-                        // 根據當下所在的 step (0~7) 觸發對應的樂器
-                        if (kickPattern[step] === 1) {
-                            kick.triggerAttackRelease("C1", "8n", time);
-                        }
-                        if (snarePattern[step] === 1) {
-                            snare.triggerAttackRelease("8n", time);
-                        }
-                        if (hatPattern[step] === 1) {
-                            // 正拍(0,2,4,6)稍微大聲一點，反拍小聲，創造自然的律動感
-                            const velocity = (step % 2 === 0) ? 0.7 : 0.3;
-                            hat.triggerAttackRelease("32n", time, velocity);
-                        }
-                        
-                        // 步數往前推進，並在 8 步之間不斷重複循環 (0 ~ 7)
-                        step = (step + 1) % 8;
-                    }, "8n");
-
-                    // 啟動節奏
-                    Tone.Transport.bpm.value = 120;
-                    Tone.Transport.start();
-
-                    gameStarted.value = true;
-                    
-                    // 啟動新手教學
-                    showTutorial.value = true;
-                    currentTutorialStep.value = 0;
-                    
-                    loadLevel(0);
-                };
-
-                const loadLevel = (index) => {
-                    currentLevel.value = index;
-                    userInput.value = levels.value[index].initialCSS;
-                    isSuccess.value = false;
-                };
-
-                const playTypingSound = () => {
-                    if (typingSynth && !isSuccess.value) {
-                        // 經典的 Synthwave 和弦進行 (Fmaj7 -> G7 -> Am7 -> Em7)
-                        const synthwaveChords = [
-                            ["F3", "A3", "C4", "E4"], // Fmaj7
-                            ["G3", "B3", "D4", "F4"], // G7
-                            ["A3", "C4", "E4", "G4"], // Am7
-                            ["E3", "G3", "B3", "D4"], // Em7
-                        ];
-                        
-                        // 每輸入 3 個字元換一個和弦，創造彈奏感與進行感
-                        const chordIndex = Math.floor(typeCount / 3) % synthwaveChords.length;
-                        const currentChord = synthwaveChords[chordIndex];
-                        
-                        // 觸發合成器和弦，持續時間設定短促 ("16n") 以防輸入過快聲音混濁
-                        typingSynth.triggerAttackRelease(currentChord, "16n");
-                        typeCount++;
-                    }
-                };
-
-                const triggerWin = () => {
+            const handleInput = () => {
+                const clean = userInput.value.toLowerCase().replace(/\s+/g, ' ').trim();
+                const pass = levels.value[currentLevel.value].matchRules.every(r => clean.replace(/\s/g,'').includes(r.replace(/\s/g,'')));
+                if(pass && (clean.includes('display: flex') || clean.includes('flex-flow'))) {
                     isSuccess.value = true;
-                    // 播放勝利和弦 (模擬吉他掃弦效果 Strumming)
-                    if (successSynth) {
-                        const chord = ["C3", "G3", "C4", "E4", "B4"]; // Cmaj7 和弦
-                        const now = Tone.now();
-                        chord.forEach((note, index) => {
-                            // 每個音符延遲 0.04 秒，產生刷弦的聽覺效果
-                            successSynth.triggerAttackRelease(note, "2n", now + index * 0.04);
-                        });
-                    }
-                    // 畫面閃爍特效
                     flashActive.value = true;
-                    setTimeout(() => { flashActive.value = false; }, 500);
-                };
+                    playWinSound();
+                    setTimeout(() => flashActive.value = false, 500);
+                }
+            };
 
-                const nextLevel = () => {
-                    if (currentLevel.value < levels.value.length - 1) {
-                        loadLevel(currentLevel.value + 1);
-                    } else {
-                        // 全破邏輯
-                        currentLevelData.value.title = "ENCORE: ALL STAGES CLEARED!";
-                        currentLevelData.value.description = "太神了 DJ！你已經完全掌握了基礎 Flexbox 節奏。\n\n重新整理網頁可以再次挑戰。";
-                        isSuccess.value = false; // 隱藏按鈕
-                    }
-                };
+            const nextLevel = () => {
+                if(currentLevel.value < levels.value.length - 1) loadLevel(currentLevel.value + 1);
+                else {
+                    levels.value[currentLevel.value].title = "ENCORE: LAYOUT MASTER";
+                    levels.value[currentLevel.value].description = "All 25 stages completed. You are now a WebLayout Professional.";
+                    isSuccess.value = false;
+                }
+            };
 
-                // 檢查過關邏輯 (字串比對)
-                const checkWinCondition = () => {
-                    if (isSuccess.value) return; // 已經過關就不再檢查
+            let drum = null, synth = null;
+            const initAudio = () => {
+                drum = new Tone.MembraneSynth({ oscillator: { type: "sawtooth" } }).toDestination();
+                drum.volume.value = -12;
+                synth = new Tone.PolySynth().toDestination();
+                synth.volume.value = -18;
+                const loop = new Tone.Loop(t => drum.triggerAttackRelease("C1", "8n", t), "4n").start(0);
+                Tone.Transport.start();
+            };
 
-                    const inputClean = userInput.value.toLowerCase().replace(/\s+/g, '');
-                    const rules = currentLevelData.value.matchRules;
-                    
-                    // 必須包含所有該關卡的規則字串
-                    const isPass = rules.every(rule => inputClean.includes(rule));
+            const playWinSound = () => { if(synth) synth.triggerAttackRelease(["C4","E4","G4","B4"], "2n"); };
 
-                    if (isPass) {
-                        // 確保之前的必備條件沒有被刪除 (簡單驗證)
-                        if (inputClean.includes('display:flex')) {
-                             triggerWin();
-                        }
-                    }
-                };
-
-                const handleInput = () => {
-                    playTypingSound();
-                    checkWinCondition();
-                };
-
-                return {
-                    gameStarted,
-                    startGame,
-                    currentLevel,
-                    levels,
-                    currentLevelData,
-                    userInput,
-                    parsedUserStyle,
-                    baseContainerStyle,
-                    isSuccess,
-                    flashActive,
-                    showTutorial,
-                    currentTutorialStep,
-                    tutorialSteps,
-                    nextTutorialStep,
-                    handleInput,
-                    nextLevel,
-                    getNote
-                };
-            }
-        }).mount('#app');
-    </script>
+            return {
+                gameStarted, startGame, currentLevel, levels, userInput, isSuccess, flashActive,
+                showTutorial, currentTutorialStep, tutorialSteps,
+                nextTutorialStep: () => { if(currentTutorialStep.value < 2) currentTutorialStep.value++; else showTutorial.value = false; },
+                handleInput, nextLevel, getNote: (n) => ['♪','♫','♬','♩'][n%4],
+                baseStyle: { width:'100%', height:'100%', boxSizing:'border-box' },
+                parsedStyle: computed(() => {
+                    const style = {};
+                    userInput.value.split(';').forEach(d => {
+                        const [p, v] = d.split(':');
+                        if(p && v) style[p.trim().replace(/-([a-z])/g, g => g[1].toUpperCase())] = v.trim();
+                    });
+                    return style;
+                }),
+                currentLevelData: computed(() => levels.value[currentLevel.value])
+            };
+        }
+    }).mount('#app');
+</script>
 </body>
 </html>
