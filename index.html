@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WebLayout Live - Master the Flexbox Layout</title>
     
-    <!-- Google AdSense 腳本 (已放置於 head，請記得替換您的 ca-pub ID) -->
+    <!-- Google AdSense Script -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,7 +14,7 @@
 
     <style>
         :root { --neon-pink: #ff00ea; --neon-cyan: #00f3ff; --dark-bg: #0b021a; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--dark-bg); color: #fff; overflow: hidden; margin: 0; padding: 0; }
+        html, body { height: 100%; width: 100%; margin: 0; padding: 0; background-color: var(--dark-bg); color: #fff; overflow: hidden; font-family: 'Inter', sans-serif; }
         .font-code { font-family: 'Fira Code', monospace; }
         .font-title { font-family: 'Orbitron', sans-serif; }
         
@@ -29,48 +29,56 @@
         .beat-block { box-shadow: 0 0 10px var(--neon-cyan), inset 0 0 10px rgba(0, 243, 255, 0.5); animation: breathe 2s ease-in-out infinite alternate; transition: all 0.3s ease; }
         @keyframes breathe { 0% { box-shadow: 0 0 5px var(--neon-cyan); } 100% { box-shadow: 0 0 20px var(--neon-cyan); } }
         
-        .target-slot { border: 2px dashed var(--neon-pink); box-shadow: inset 0 0 15px rgba(255, 0, 234, 0.2); opacity: 0.7; }
-        .glass-panel { background: rgba(20, 5, 40, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        
-        .code-input { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(0, 243, 255, 0.3); color: var(--neon-cyan); caret-color: var(--neon-pink); resize: none; outline: none; }
-        .success-flash { animation: flash 0.5s ease-out; }
-        @keyframes flash { 0% { background-color: rgba(255, 0, 234, 0.4); } 100% { background-color: transparent; } }
+        .headphone-reminder {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+            animation: breathe-text 2s ease-in-out infinite alternate;
+        }
+        @keyframes breathe-text {
+            0% { opacity: 0.5; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1); text-shadow: 0 0 20px var(--neon-cyan), 0 0 30px var(--neon-cyan); }
+        }
 
-        /* 廣告區塊樣式 */
-        .ad-container { border: 1px solid rgba(0, 243, 255, 0.2); background: rgba(0,0,0,0.3); min-height: 120px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-        .ad-label { position: absolute; top: 0; right: 0; font-size: 8px; color: rgba(0, 243, 255, 0.5); padding: 2px 4px; border-bottom-left-radius: 4px; background: rgba(0,0,0,0.5); }
-        
-        [v-cloak] { display: none; }
+        .glass-panel { background: rgba(20, 5, 40, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .code-input { background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(0, 243, 255, 0.3); color: var(--neon-cyan); caret-color: var(--neon-pink); resize: none; outline: none; transition: all 0.3s; }
+        .code-input:focus { border-color: var(--neon-cyan); box-shadow: 0 0 15px rgba(0, 243, 255, 0.3); }
+
+        [v-cloak] { display: none !important; }
+        .success-flash { animation: flash 0.5s ease-out; }
+        @keyframes flash { 0% { background-color: rgba(255, 0, 234, 0.3); } 100% { background-color: transparent; } }
     </style>
 </head>
-<body class="w-screen h-screen flex flex-col relative overflow-hidden">
+<body>
 
 <div id="app" v-cloak class="w-full h-full flex flex-col relative" :class="{'success-flash': flashActive}">
     
-    <!-- 教學引導遮罩 -->
-    <div v-if="showTutorial" class="fixed inset-0 bg-black/90 z-40 backdrop-blur-sm"></div>
-    <div v-if="showTutorial" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 w-[90%] max-w-md glass-panel border-2 border-pink-500 p-8 rounded-xl shadow-[0_0_40px_rgba(255,0,234,0.4)] text-center">
+    <div v-if="showTutorial" class="fixed inset-0 bg-black/90 z-[100] backdrop-blur-sm"></div>
+    <div v-if="showTutorial" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[101] w-[90%] max-w-md glass-panel border-2 border-pink-500 p-8 rounded-xl shadow-[0_0_40px_rgba(255,0,234,0.4)] text-center">
         <h3 class="text-pink-500 font-title text-2xl mb-3">{{ tutorialSteps[currentTutorialStep].title }}</h3>
         <p class="text-gray-200 mb-6">{{ tutorialSteps[currentTutorialStep].text }}</p>
         <button @click="nextTutorialStep" class="px-6 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded transition-all font-title">
-            {{ currentTutorialStep === tutorialSteps.length - 1 ? 'START LAYOUT' : 'NEXT 〉' }}
+            {{ currentTutorialStep === tutorialSteps.length - 1 ? 'START MIXING' : 'NEXT 〉' }}
         </button>
     </div>
 
-    <!-- 開始畫面 -->
-    <div v-if="!gameStarted" class="absolute inset-0 z-50 flex items-center justify-center bg-black/95">
-        <div class="text-center px-4">
-            <h1 class="font-title text-4xl md:text-6xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400 mb-8 tracking-widest drop-shadow-lg">WEBLAYOUT LIVE</h1>
-            <p class="text-cyan-400 font-code mb-8">Synchronizing Flexbox Core...</p>
-            <button @click="startGame" id="start-game-btn" class="px-10 py-4 bg-pink-600 hover:bg-pink-500 text-white font-bold rounded shadow-[0_0_25px_rgba(255,0,234,0.8)] font-title text-xl transition-transform hover:scale-105">
-                INITIALIZE SESSION
+    <div v-if="!gameStarted" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/95">
+        <div class="text-center px-4 w-full">
+            <h1 class="font-title text-4xl md:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400 mb-4 tracking-widest drop-shadow-[0_0_15px_rgba(255,0,234,0.5)]">WEBLAYOUT LIVE</h1>
+            <p class="text-cyan-400 font-code mb-8 opacity-80 tracking-widest">SYSTEM STATUS: READY TO SYNC...</p>
+            
+            <!-- Headphone Reminder (Traditional Chinese) -->
+            <p class="headphone-reminder font-bold mb-12 tracking-widest text-lg md:text-xl">
+                請戴上耳機以獲得最佳體驗
+            </p>
+
+            <button @click="startGame" id="start-game-btn" class="px-12 py-5 bg-pink-600 hover:bg-pink-500 text-white font-bold rounded-full shadow-[0_0_30px_rgba(255,0,234,0.8)] font-title text-2xl transition-all hover:scale-110 active:scale-95">
+                INITIALIZE STAGE
             </button>
         </div>
     </div>
 
-    <!-- 主遊戲介面 -->
     <div v-else class="w-full h-full flex flex-col md:flex-row z-10">
-        <!-- 控制台 -->
+        <!-- Control Console -->
         <div class="w-full md:w-[400px] h-1/2 md:h-full glass-panel p-6 flex flex-col border-r border-white/10 overflow-hidden" :class="{'z-50 bg-[#0d041d]': showTutorial && currentTutorialStep < 2}">
             <div class="flex justify-between items-center mb-6">
                 <h2 class="font-title text-2xl text-pink-500">TRACK {{ currentLevel + 1 }}</h2>
@@ -78,7 +86,8 @@
             </div>
 
             <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 mb-4">
-                <h3 class="text-xl font-bold mb-2 text-cyan-300">{{ currentLevelData.title }}</h3>
+                <h3 class="text-xl font-bold mb-2 text-cyan-300 font-title">{{ currentLevelData.title }}</h3>
+                <!-- Level Description (Traditional Chinese) -->
                 <p class="text-gray-300 text-sm mb-6 leading-relaxed" v-html="currentLevelData.description"></p>
                 
                 <div class="bg-black/50 rounded-lg p-4 font-code text-base relative border border-white/5" :class="{'ring-2 ring-cyan-400': showTutorial && currentTutorialStep === 1}">
@@ -87,36 +96,33 @@
                     <div class="text-gray-500">}</div>
                     
                     <div v-if="isSuccess" class="absolute inset-0 bg-black/80 flex flex-col items-center justify-center rounded-lg border border-pink-500 z-10 backdrop-blur-sm">
-                        <span class="font-title text-pink-500 text-2xl mb-4 animate-pulse">SYNCED!</span>
-                        <button id="next-level-btn" @click="nextLevel" class="px-8 py-2 bg-cyan-500 text-black font-bold rounded hover:bg-cyan-400 transition-colors">NEXT TASK</button>
+                        <span class="font-title text-pink-500 text-2xl mb-4 animate-pulse">SYNC COMPLETE!</span>
+                        <button id="next-level-btn" @click="nextLevel" class="px-8 py-2 bg-cyan-500 text-black font-bold rounded hover:bg-cyan-400 transition-colors">NEXT TRACK</button>
                     </div>
                 </div>
             </div>
 
-            <!-- 廣告版位 -->
-            <div class="ad-container rounded-lg mt-auto">
-                <div class="ad-label font-title">ADS</div>
-                <!-- Google Ad Unit -->
+            <!-- Ad Space -->
+            <div class="ad-container rounded-lg mt-auto border border-white/10 p-2 bg-black/20">
+                <div class="text-[10px] text-gray-500 font-title mb-2 uppercase tracking-widest">Sponsored Ad</div>
                 <ins class="adsbygoogle"
-                     style="display:block; width:100%; height:120px"
+                     style="display:block; width:100%; height:100px"
                      data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
                      data-ad-slot="XXXXXXXXXX"
                      data-ad-format="horizontal"
                      data-full-width-responsive="true"></ins>
-                <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-                <span class="text-gray-600 text-[10px] font-code">Ad Content Area</span>
             </div>
         </div>
 
-        <!-- 視覺舞台 -->
+        <!-- Visual Stage -->
         <div class="flex-1 relative overflow-hidden bg-[#0b021a]" :class="{'z-50': showTutorial && currentTutorialStep === 2}">
             <div class="synthwave-grid"></div>
-            <div class="absolute inset-8 border-2 border-cyan-900/50 rounded-xl bg-black/30 backdrop-blur-[2px] shadow-2xl">
-                <!-- 目標指示 -->
+            <div class="absolute inset-8 border-2 border-cyan-900/50 rounded-xl bg-black/40 backdrop-blur-[2px] shadow-2xl">
+                <!-- Target Slots -->
                 <div class="absolute inset-0 p-4 pointer-events-none" :style="[baseStyle, currentLevelData.targetStyle]">
-                    <div v-for="n in currentLevelData.blockCount" class="target-slot w-16 h-16 m-1 rounded-lg"></div>
+                    <div v-for="n in currentLevelData.blockCount" class="w-16 h-16 m-1 rounded-lg border-2 border-dashed border-pink-500/30 shadow-[inset_0_0_10px_rgba(255,0,234,0.1)]"></div>
                 </div>
-                <!-- 玩家區塊 -->
+                <!-- Player Blocks -->
                 <div class="absolute inset-0 p-4 transition-all duration-300" :style="[baseStyle, parsedStyle]">
                     <div v-for="n in currentLevelData.blockCount" class="beat-block w-16 h-16 m-1 bg-cyan-400 text-white font-title text-4xl flex items-center justify-center rounded-lg">{{ getNote(n) }}</div>
                 </div>
@@ -129,31 +135,31 @@
     import { createApp, ref, computed } from 'https://unpkg.com/vue@3/dist/vue.esm-browser.js';
 
     const levelsData = [
-        { title: "Power On", description: "Initialize the engine. Apply `display: flex;` to align the elements.", blockCount: 3, targetStyle: { display: 'flex' }, matchRules: ['display:flex'] },
-        { title: "End Alignment", description: "Shift the alignment to the end of the axis using `justify-content: flex-end;`.", blockCount: 2, targetStyle: { display: 'flex', justifyContent: 'flex-end' }, matchRules: ['justify-content:flex-end'] },
-        { title: "Center Focus", description: "Balance the layout in the center with `justify-content: center;`.", blockCount: 3, targetStyle: { display: 'flex', justifyContent: 'center' }, matchRules: ['justify-content:center'] },
-        { title: "Split Strategy", description: "Maximize space between elements using `justify-content: space-between;`.", blockCount: 2, targetStyle: { display: 'flex', justifyContent: 'space-between' }, matchRules: ['justify-content:space-between'] },
-        { title: "Ambient Space", description: "Surround elements with equal spacing via `justify-content: space-around;`.", blockCount: 3, targetStyle: { display: 'flex', justifyContent: 'space-around' }, matchRules: ['justify-content:space-around'] },
-        { title: "Perfect Even", description: "Ensure identical gaps everywhere with `justify-content: space-evenly;`.", blockCount: 4, targetStyle: { display: 'flex', justifyContent: 'space-evenly' }, matchRules: ['justify-content:space-evenly'] },
-        { title: "Bottom Drop", description: "Align elements to the cross-axis bottom using `align-items: flex-end;`.", blockCount: 4, targetStyle: { display: 'flex', alignItems: 'flex-end' }, matchRules: ['align-items:flex-end'] },
-        { title: "Cross Center", description: "Vertical precision. Center elements with `align-items: center;`.", blockCount: 3, targetStyle: { display: 'flex', alignItems: 'center' }, matchRules: ['align-items:center'] },
-        { title: "The Sweet Spot", description: "Absolute centering. Combine `justify-content` and `align-items` center.", blockCount: 1, targetStyle: { display: 'flex', justifyContent: 'center', alignItems: 'center' }, matchRules: ['justify-content:center','align-items:center'] },
-        { title: "Corner Layout", description: "Move the single unit to the bottom-right corner.", blockCount: 1, targetStyle: { display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }, matchRules: ['justify-content:flex-end','align-items:flex-end'] },
-        { title: "Vertical Stack", description: "Change the layout flow to vertical using `flex-direction: column;`.", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column' }, matchRules: ['flex-direction:column'] },
-        { title: "Rewind Flow", description: "Reverse the horizontal order with `flex-direction: row-reverse;`.", blockCount: 4, targetStyle: { display: 'flex', flexDirection: 'row-reverse' }, matchRules: ['flex-direction:row-reverse'] },
-        { title: "Ascending Stack", description: "Vertical reverse flow. Use `flex-direction: column-reverse;`.", blockCount: 4, targetStyle: { display: 'flex', flexDirection: 'column-reverse' }, matchRules: ['flex-direction:column-reverse'] },
-        { title: "Centered Pillar", description: "A centered vertical column. Combine `column` and `align-items`.", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column', alignItems: 'center' }, matchRules: ['flex-direction:column','align-items:center'] },
-        { title: "Right Wall", description: "Align the column to the right side of the stage.", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }, matchRules: ['flex-direction:column','align-items:flex-end'] },
-        { title: "Inverted Pillar", description: "Bottom-to-top centered column. Use `column-reverse`.", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column-reverse', alignItems: 'center' }, matchRules: ['flex-direction:column-reverse','align-items:center'] },
-        { title: "Wrap Enable", description: "Handle overflow. Enable multi-line wrapping with `flex-wrap: wrap;`.", blockCount: 8, targetStyle: { display: 'flex', flexWrap: 'wrap' }, matchRules: ['flex-wrap:wrap'] },
-        { title: "Grid Sync", description: "Wrapped lines centered horizontally.", blockCount: 8, targetStyle: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }, matchRules: ['flex-wrap:wrap','justify-content:center'] },
-        { title: "Reverse Wrap", description: "Wrap elements upwards using `flex-wrap: wrap-reverse;`.", blockCount: 10, targetStyle: { display: 'flex', flexWrap: 'wrap-reverse' }, matchRules: ['flex-wrap:wrap-reverse'] },
-        { title: "Flow Shorthand", description: "Master the shorthand. Use `flex-flow: row wrap;`.", blockCount: 8, targetStyle: { display: 'flex', flexFlow: 'row wrap' }, matchRules: ['flex-flow:row wrap'] },
-        { title: "Ceiling Pack", description: "Pack lines to the top with `align-content: flex-start;`.", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start' }, matchRules: ['flex-wrap:wrap','align-content:flex-start'] },
-        { title: "Floor Pack", description: "Pack lines to the bottom with `align-content: flex-end;`.", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end' }, matchRules: ['flex-wrap:wrap','align-content:flex-end'] },
-        { title: "Core Focus", description: "Pack lines in the center with `align-content: center;`.", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'center' }, matchRules: ['flex-wrap:wrap','align-content:center'] },
-        { title: "Gap Distribute", description: "Distribute line spacing with `align-content: space-between;`.", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'space-between' }, matchRules: ['flex-wrap:wrap','align-content:space-between'] },
-        { title: "Grand Finale", description: "Master Mix: `flex-flow: column-reverse wrap-reverse;` + `justify-content: center;`", blockCount: 15, targetStyle: { display: 'flex', flexFlow: 'column-reverse wrap-reverse', justifyContent: 'center' }, matchRules: ['flex-flow:column-reverse wrap-reverse','justify-content:center'] }
+        { title: "POWER ON", description: "啟動引擎。對容器套用 `display: flex;` 來水平排列元素。", blockCount: 3, targetStyle: { display: 'flex' }, matchRules: ['display:flex'] },
+        { title: "BASS DROP", description: "使用 `justify-content: flex-end;` 將對齊位置移至軸線末端。", blockCount: 2, targetStyle: { display: 'flex', justifyContent: 'flex-end' }, matchRules: ['justify-content:flex-end'] },
+        { title: "CENTER STAGE", description: "利用 `justify-content: center;` 讓版面在中心取得平衡。", blockCount: 3, targetStyle: { display: 'flex', justifyContent: 'center' }, matchRules: ['justify-content:center'] },
+        { title: "STEREO GAP", description: "使用 `justify-content: space-between;` 最大化元素間的距離。", blockCount: 2, targetStyle: { display: 'flex', justifyContent: 'space-between' }, matchRules: ['justify-content:space-between'] },
+        { title: "SURROUND SOUND", description: "透過 `justify-content: space-around;` 讓元素周圍擁有均勻空間。", blockCount: 3, targetStyle: { display: 'flex', justifyContent: 'space-around' }, matchRules: ['justify-content:space-around'] },
+        { title: "PERFECT HARMONY", description: "使用 `justify-content: space-evenly;` 確保所有間隔完全相等。", blockCount: 4, targetStyle: { display: 'flex', justifyContent: 'space-evenly' }, matchRules: ['justify-content:space-evenly'] },
+        { title: "DEEP SUB", description: "使用 `align-items: flex-end;` 將元素對齊至交錯軸底部。", blockCount: 4, targetStyle: { display: 'flex', alignItems: 'flex-end' }, matchRules: ['align-items:flex-end'] },
+        { title: "MID EQ", description: "垂直精度。使用 `align-items: center;` 將元素置中。", blockCount: 3, targetStyle: { display: 'flex', alignItems: 'center' }, matchRules: ['align-items:center'] },
+        { title: "SWEET SPOT", description: "絕對置中。結合 `justify-content` 與 `align-items` 的 center 屬性。", blockCount: 1, targetStyle: { display: 'flex', justifyContent: 'center', alignItems: 'center' }, matchRules: ['justify-content:center','align-items:center'] },
+        { title: "CORNER MIX", description: "將單一單元移動至舞台的右下角。", blockCount: 1, targetStyle: { display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }, matchRules: ['justify-content:flex-end','align-items:flex-end'] },
+        { title: "VERTICAL FLOW", description: "使用 `flex-direction: column;` 將佈局流動改為垂直方向。", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column' }, matchRules: ['flex-direction:column'] },
+        { title: "REWIND", description: "使用 `flex-direction: row-reverse;` 反轉水平排列順序。", blockCount: 4, targetStyle: { display: 'flex', flexDirection: 'row-reverse' }, matchRules: ['flex-direction:row-reverse'] },
+        { title: "UPWARD LIFT", description: "垂直反向流動。使用 `flex-direction: column-reverse;`。", blockCount: 4, targetStyle: { display: 'flex', flexDirection: 'column-reverse' }, matchRules: ['flex-direction:column-reverse'] },
+        { title: "COLUMN CENTER", description: "置中的垂直欄位。結合 `column` 與 `align-items`。", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column', alignItems: 'center' }, matchRules: ['flex-direction:column','align-items:center'] },
+        { title: "RIGHT ALIGN", description: "將垂直音軌對齊至舞台的右側。", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }, matchRules: ['flex-direction:column','align-items:flex-end'] },
+        { title: "REVERSE COLUMN", description: "由下而上的置中欄位。使用 `column-reverse`。", blockCount: 3, targetStyle: { display: 'flex', flexDirection: 'column-reverse', alignItems: 'center' }, matchRules: ['flex-direction:column-reverse','align-items:center'] },
+        { title: "OVERFLOW", description: "處理溢出。使用 `flex-wrap: wrap;` 啟用多行折行。", blockCount: 8, targetStyle: { display: 'flex', flexWrap: 'wrap' }, matchRules: ['flex-wrap:wrap'] },
+        { title: "GRID SYNC", description: "將折行後的每一行都在水平方向置中。", blockCount: 8, targetStyle: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }, matchRules: ['flex-wrap:wrap','justify-content:center'] },
+        { title: "REVERSE WRAP", description: "使用 `flex-wrap: wrap-reverse;` 讓元素向上折行。", blockCount: 10, targetStyle: { display: 'flex', flexWrap: 'wrap-reverse' }, matchRules: ['flex-wrap:wrap-reverse'] },
+        { title: "FLEX FLOW", description: "掌握縮寫屬性。使用 `flex-flow: row wrap;`。", blockCount: 8, targetStyle: { display: 'flex', flexFlow: 'row wrap' }, matchRules: ['flex-flow:row wrap'] },
+        { title: "TOP PACK", description: "使用 `align-content: flex-start;` 將多行打包至頂部。", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start' }, matchRules: ['flex-wrap:wrap','align-content:flex-start'] },
+        { title: "BOTTOM PACK", description: "使用 `align-content: flex-end;` 將多行打包至底部。", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'flex-end' }, matchRules: ['flex-wrap:wrap','align-content:flex-end'] },
+        { title: "CORE PACK", description: "使用 `align-content: center;` 將多行在中心打包。", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'center' }, matchRules: ['flex-wrap:wrap','align-content:center'] },
+        { title: "SPACE PACK", description: "使用 `align-content: space-between;` 分散行間距。", blockCount: 12, targetStyle: { display: 'flex', flexWrap: 'wrap', alignContent: 'space-between' }, matchRules: ['flex-wrap:wrap','align-content:space-between'] },
+        { title: "FINAL MIX", description: "大師挑戰：`flex-flow: column-reverse wrap-reverse;` + `justify-content: center;`", blockCount: 15, targetStyle: { display: 'flex', flexFlow: 'column-reverse wrap-reverse', justifyContent: 'center' }, matchRules: ['flex-flow:column-reverse wrap-reverse','justify-content:center'] }
     ];
 
     createApp({
@@ -168,9 +174,9 @@
             const levels = ref(levelsData);
             
             const tutorialSteps = [
-                { title: "THE MISSION", text: "Align the neon blocks to the ghost frames on the layout stage." },
-                { title: "CONTROL CORE", text: "Type CSS properties into the editor to command the Flex engine." },
-                { title: "LIVE STAGE", text: "Observe real-time feedback. Perfect the sync to advance your track." }
+                { title: "MISSION BRIEFING", text: "Align the neon blocks into the dashed targets on the stage." },
+                { title: "CONTROL CENTER", text: "Enter CSS properties in the editor to control the Flex engine." },
+                { title: "LIVE STAGE", text: "Watch real-time feedback. Achieve sync to progress to the next track." }
             ];
 
             const startGame = async () => {
@@ -190,7 +196,7 @@
             const handleInput = () => {
                 const clean = userInput.value.toLowerCase().replace(/\s+/g, ' ').trim();
                 const pass = levels.value[currentLevel.value].matchRules.every(r => clean.replace(/\s/g,'').includes(r.replace(/\s/g,'')));
-                if(pass && (clean.includes('display: flex') || clean.includes('flex-flow'))) {
+                if(pass && (clean.includes('display:flex') || clean.includes('flex-flow'))) {
                     isSuccess.value = true;
                     flashActive.value = true;
                     playWinSound();
@@ -201,8 +207,8 @@
             const nextLevel = () => {
                 if(currentLevel.value < levels.value.length - 1) loadLevel(currentLevel.value + 1);
                 else {
-                    levels.value[currentLevel.value].title = "ENCORE: LAYOUT MASTER";
-                    levels.value[currentLevel.value].description = "All 25 stages completed. You are now a WebLayout Professional.";
+                    levels.value[currentLevel.value].title = "ENCORE: MASTER MIXER";
+                    levels.value[currentLevel.value].description = "恭喜達成 25 關全破！你現在已是 WebLayout 的專業混音大師。";
                     isSuccess.value = false;
                 }
             };
@@ -213,7 +219,9 @@
                 drum.volume.value = -12;
                 synth = new Tone.PolySynth().toDestination();
                 synth.volume.value = -18;
-                const loop = new Tone.Loop(t => drum.triggerAttackRelease("C1", "8n", t), "4n").start(0);
+                Tone.Transport.scheduleRepeat(t => {
+                    drum.triggerAttackRelease("C1", "8n", t);
+                }, "4n");
                 Tone.Transport.start();
             };
 
