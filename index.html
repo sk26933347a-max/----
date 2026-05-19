@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebLayout Live - Master the Flexbox Layout</title>
+    <title>WebLayout Live - Flexbox Master</title>
     
     <!-- Google AdSense Script -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
@@ -61,12 +61,12 @@
         </button>
     </div>
 
+    <!-- Start Screen -->
     <div v-if="!gameStarted" class="fixed inset-0 z-[200] flex items-center justify-center bg-black/95">
         <div class="text-center px-4 w-full">
             <h1 class="font-title text-4xl md:text-7xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-cyan-400 mb-4 tracking-widest drop-shadow-[0_0_15px_rgba(255,0,234,0.5)]">WEBLAYOUT LIVE</h1>
-            <p class="text-cyan-400 font-code mb-8 opacity-80 tracking-widest">SYSTEM STATUS: READY TO SYNC...</p>
+            <p class="text-cyan-400 font-code mb-8 opacity-80 tracking-widest uppercase">Initializing Synths... System Status: Ready</p>
             
-            <!-- Headphone Reminder (Traditional Chinese) -->
             <p class="headphone-reminder font-bold mb-12 tracking-widest text-lg md:text-xl">
                 請戴上耳機以獲得最佳體驗
             </p>
@@ -87,7 +87,6 @@
 
             <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 mb-4">
                 <h3 class="text-xl font-bold mb-2 text-cyan-300 font-title">{{ currentLevelData.title }}</h3>
-                <!-- Level Description (Traditional Chinese) -->
                 <p class="text-gray-300 text-sm mb-6 leading-relaxed" v-html="currentLevelData.description"></p>
                 
                 <div class="bg-black/50 rounded-lg p-4 font-code text-base relative border border-white/5" :class="{'ring-2 ring-cyan-400': showTutorial && currentTutorialStep === 1}">
@@ -114,13 +113,12 @@
             </div>
         </div>
 
-        <!-- Visual Stage -->
         <div class="flex-1 relative overflow-hidden bg-[#0b021a]" :class="{'z-50': showTutorial && currentTutorialStep === 2}">
             <div class="synthwave-grid"></div>
             <div class="absolute inset-8 border-2 border-cyan-900/50 rounded-xl bg-black/40 backdrop-blur-[2px] shadow-2xl">
                 <!-- Target Slots -->
                 <div class="absolute inset-0 p-4 pointer-events-none" :style="[baseStyle, currentLevelData.targetStyle]">
-                    <div v-for="n in currentLevelData.blockCount" class="w-16 h-16 m-1 rounded-lg border-2 border-dashed border-pink-500/30 shadow-[inset_0_0_10px_rgba(255,0,234,0.1)]"></div>
+                    <div v-for="n in currentLevelData.blockCount" class="target-slot w-16 h-16 m-1 rounded-lg border-2 border-dashed border-pink-500/30 shadow-[inset_0_0_10px_rgba(255,0,234,0.1)]"></div>
                 </div>
                 <!-- Player Blocks -->
                 <div class="absolute inset-0 p-4 transition-all duration-300" :style="[baseStyle, parsedStyle]">
@@ -172,12 +170,60 @@
             const showTutorial = ref(false);
             const currentTutorialStep = ref(0);
             const levels = ref(levelsData);
-            
+            let typeCount = 0;
+
             const tutorialSteps = [
-                { title: "MISSION BRIEFING", text: "Align the neon blocks into the dashed targets on the stage." },
-                { title: "CONTROL CENTER", text: "Enter CSS properties in the editor to control the Flex engine." },
-                { title: "LIVE STAGE", text: "Watch real-time feedback. Achieve sync to progress to the next track." }
+                { title: "任務簡報", text: "將霓虹方塊對齊舞台上的虛線目標。" },
+                { title: "控制中心", text: "在編輯器中輸入 CSS 屬性來控制 Flex 引擎。" },
+                { title: "現場舞台", text: "觀察即時回饋。達成同步即可進入下一首音軌。" }
             ];
+
+            // Sound Engines
+            let drumSynth = null, chordSynth = null, winSynth = null;
+
+            const initAudio = () => {
+                // Deep Kick
+                drumSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.05,
+                    octaves: 4,
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.001, decay: 0.4, sustain: 0.01, release: 0.4 }
+                }).toDestination();
+                drumSynth.volume.value = -6;
+
+                // Clean Snare/Clap
+                const snare = new Tone.NoiseSynth({
+                    noise: { type: 'white' },
+                    envelope: { attack: 0.005, decay: 0.1, sustain: 0, release: 0.1 }
+                }).toDestination();
+                snare.volume.value = -15;
+
+                // Typing Chord Synth
+                chordSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.02, decay: 0.3, sustain: 0.2, release: 1 }
+                }).toDestination();
+                chordSynth.volume.value = -20;
+
+                let step = 0;
+                Tone.Transport.scheduleRepeat((time) => {
+                    // Pattern: 咚(0) - 踏(2) - 咚(4) 咚(5) - 踏(6)
+                    const kickPattern =  [1, 0, 0, 0, 1, 1, 0, 0];
+                    const snarePattern = [0, 0, 1, 0, 0, 0, 1, 0];
+                    
+                    if (kickPattern[step]) {
+                        drumSynth.triggerAttackRelease("C1", "8n", time);
+                    }
+                    if (snarePattern[step]) {
+                        snare.triggerAttackRelease("16n", time);
+                    }
+                    
+                    step = (step + 1) % 8;
+                }, "8n"); // 每 8 分音符跳一步，共 8 步完成一個小節
+
+                Tone.Transport.bpm.value = 120;
+                Tone.Transport.start();
+            };
 
             const startGame = async () => {
                 await Tone.start();
@@ -187,6 +233,15 @@
                 loadLevel(0);
             };
 
+            const playTypingSound = () => {
+                if (chordSynth && !isSuccess.value) {
+                    const chords = [["F3", "A3", "C4"], ["G3", "B3", "D4"], ["A3", "C4", "E4"], ["E3", "G3", "B3"]];
+                    const chordIdx = Math.floor(typeCount / 4) % chords.length;
+                    chordSynth.triggerAttackRelease(chords[chordIdx], "16n");
+                    typeCount++;
+                }
+            };
+
             const loadLevel = (i) => {
                 currentLevel.value = i;
                 userInput.value = i > 0 ? "display: flex;\n" : "";
@@ -194,12 +249,14 @@
             };
 
             const handleInput = () => {
+                playTypingSound();
                 const clean = userInput.value.toLowerCase().replace(/\s+/g, ' ').trim();
                 const pass = levels.value[currentLevel.value].matchRules.every(r => clean.replace(/\s/g,'').includes(r.replace(/\s/g,'')));
+                
                 if(pass && (clean.includes('display:flex') || clean.includes('flex-flow'))) {
                     isSuccess.value = true;
                     flashActive.value = true;
-                    playWinSound();
+                    if(winSynth) winSynth.triggerAttackRelease(["C4","E4","G4","B4"], "2n");
                     setTimeout(() => flashActive.value = false, 500);
                 }
             };
@@ -212,20 +269,6 @@
                     isSuccess.value = false;
                 }
             };
-
-            let drum = null, synth = null;
-            const initAudio = () => {
-                drum = new Tone.MembraneSynth({ oscillator: { type: "sawtooth" } }).toDestination();
-                drum.volume.value = -12;
-                synth = new Tone.PolySynth().toDestination();
-                synth.volume.value = -18;
-                Tone.Transport.scheduleRepeat(t => {
-                    drum.triggerAttackRelease("C1", "8n", t);
-                }, "4n");
-                Tone.Transport.start();
-            };
-
-            const playWinSound = () => { if(synth) synth.triggerAttackRelease(["C4","E4","G4","B4"], "2n"); };
 
             return {
                 gameStarted, startGame, currentLevel, levels, userInput, isSuccess, flashActive,
